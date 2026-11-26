@@ -1,0 +1,50 @@
+name: run groups.py
+
+on:
+  workflow_dispatch:
+    inputs:
+      logLevel:
+        description: Group size
+        required: true
+        default: "2"
+        type: choice
+        options:
+          - "2"
+          - "3"
+          - "4"
+          - "5"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Run groups.py
+        run: python ./pairing/rnd_groups.py
+        env:
+          LOG_LEVEL: ${{ inputs.logLevel }}
+
+      - name: Commit, push, and create PR
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "New groups for the day"
+          committer: GitHub <noreply@github.com>
+          author: ${{ github.actor }} <${{ github.actor }}@users.noreply.github.com>
+          branch: groups
+          branch-suffix: timestamp
+          base: main
+          title: "New groups for the day"
+          body: "Automated creation of groups for the day"
